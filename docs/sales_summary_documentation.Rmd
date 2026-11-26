@@ -1,0 +1,58 @@
+---
+title: "Documentation: sales_summary.R"
+author: "Tushar Midha"
+date: "2026-11-26"
+output: html_document
+---
+
+<!-- AI Assistance Declaration: I used Claude (Sonnet 5.5, Anthropic) on 2026-11-26 for drafting the README structure, the R Markdown layout and the reflection wording. Prompts used: see Appendix_AI_Prompts.md. I verified outputs using a Markdown preview, a comparison against a tidyverse README, and a manual read of every file. All final calculations are done by myself. I am responsible for the accuracy and originality of this work. -->
+
+# Purpose
+
+`scripts/sales_summary.R` summarises synthetic sales orders by region so a reader can compare order counts and revenue quickly.
+
+## Inputs
+
+| File | Description |
+|------|-------------|
+| `data/synthetic_sales.csv` | 60 synthetic orders: `order_id`, `region`, `product`, `units`, `unit_price` |
+
+## Outputs
+
+* A printed summary table (`region_summary`).
+* `output/region_summary.csv` with `orders`, `total_revenue` and `avg_order` per region.
+
+# How the Script Works
+
+## Step 1: Load and prepare
+
+```{r load, message=FALSE}
+library(dplyr)
+library(readr)
+
+sales <- read_csv("../data/synthetic_sales.csv", show_col_types = FALSE)
+sales <- sales %>% mutate(revenue = units * unit_price)
+head(sales)
+```
+
+## Step 2: Summarise by region
+
+```{r summary}
+region_summary <- sales %>%
+  group_by(region) %>%
+  summarise(orders = n(),
+            total_revenue = sum(revenue),
+            avg_order = mean(revenue))
+knitr::kable(region_summary, digits = 2)
+```
+
+## Step 3: Save the result
+
+```{r save, eval=FALSE}
+dir.create("output", showWarnings = FALSE)
+write_csv(region_summary, "output/region_summary.csv")
+```
+
+# Dependencies
+
+`dplyr`, `readr` and `knitr`.
